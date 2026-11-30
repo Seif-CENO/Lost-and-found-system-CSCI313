@@ -1,0 +1,38 @@
+name: Tests
+
+# Runs automatically whenever code is pushed to any branch or a pull request is created.
+# You can also start it by hand: Actions tab -> Tests -> Run workflow.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the libraries (npm ci)
+        run: npm ci
+
+      # Checks every JavaScript file of the project (server.js, public/js/*.js, tests/*.js) for syntax mistakes.
+      # It works even when some of these folders do not exist yet.
+      - name: Check the JavaScript files for mistakes
+        run: |
+          find . -name '*.js' -not -path './node_modules/*' -print0 | while IFS= read -r -d '' file; do
+            echo "checking $file"
+            node --check "$file" || exit 1
+          done
+
+      # --if-present: before the tests exist (no "test" script in package.json yet) this step is skipped.
+      - name: Run the tests
+        run: npm run test --if-present
