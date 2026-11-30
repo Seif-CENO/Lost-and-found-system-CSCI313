@@ -1,0 +1,23 @@
+// home.js - the home page: the Active Lost Items counter and the list of available items.
+
+async function showHome() {
+  // 1. Ask the server for all the items, keep only the available ones, newest first.
+  const allItems = await getItems();
+  const items = allItems
+    .filter(item => item.status === 'available')
+    .sort((a, b) => b.id - a.id);
+
+  // 2. The counter is simply how many available items there are.
+  // (We draw a new <span> each time, so the number "pops" when it changes.)
+  document.getElementById('counter').innerHTML = '<span class="counter-number">' + items.length + '</span>';
+
+  // 3. The list of cards.
+  const list = document.getElementById('items-list');
+  if (items.length === 0) {
+    list.innerHTML = '<p>No active lost items.</p>';
+    return;
+  }
+  list.innerHTML = items.map(item => createItemCard(item)).join('');
+}
+
+showHome();
