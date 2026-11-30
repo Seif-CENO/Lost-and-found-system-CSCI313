@@ -1,0 +1,14 @@
+{
+  "name": "nu-lost-found",
+  "version": "1.0.0",
+  "description": "Nile University Lost & Found System (CSCI313, Phase 1): HTML, CSS and JavaScript website with a small Express + SQLite server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.22.3"
+  }
+}
