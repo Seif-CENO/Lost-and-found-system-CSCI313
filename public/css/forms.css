@@ -1,0 +1,5 @@
+/* forms.css - the Add Item and Edit Item forms. */
+
+.form { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-weight: bold; }
+.form input, .form select, .form textarea { padding: 10px; border: 1px solid #aab8cf; border-radius: 6px; font-size: 15px; font-family: inherit; font-weight: normal; }
