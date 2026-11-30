@@ -1,0 +1,6 @@
+# Line endings: store every text file with LF in the repository, whatever the operating system of the member.
+# This avoids "the whole file changed" diffs between Windows and Mac/Linux.
+* text=auto
+*.png binary
+*.jpg binary
+*.sqlite binary
