@@ -71,6 +71,49 @@ function readItem(body) {
 app.use(express.json()); // lets us read the JSON that the website sends
 app.use(express.static(path.join(__dirname, 'public'))); // shows the pages, styles and scripts
 
+// ======================= the REST API =======================
+
+// GET /api/items  ->  all the items (available and recovered)
+app.get('/api/items', (req, res) => {
+  res.json(db.prepare('SELECT * FROM items ORDER BY id').all());
+});
+
+// GET /api/items/3  ->  one item
+app.get('/api/items/:id', (req, res) => {
+  const item = findItem(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  res.json(item);
+});
+
+// POST /api/items  ->  add a new item. The ID, the status and the time are created here.
+app.post('/api/items', (req, res) => {
+  const { item, error } = readItem(req.body);
+  if (error) return res.status(400).json({ error });
+
+  const result = db
+    .prepare("INSERT INTO items (name, category, description, locationFound, status, recordedAt) VALUES (?, ?, ?, ?, 'available', ?)")
+    .run(item.name, item.category, item.description, item.locationFound, new Date().toISOString());
+  res.status(201).json(findItem(result.lastInsertRowid));
+});
+
+// PUT /api/items/3  ->  edit an item (the ID, the status and the times do not change)
+app.put('/api/items/:id', (req, res) => {
+  if (!findItem(req.params.id)) return res.status(404).json({ error: 'Item not found' });
+  const { item, error } = readItem(req.body);
+  if (error) return res.status(400).json({ error });
+
+  db.prepare('UPDATE items SET name = ?, category = ?, description = ?, locationFound = ? WHERE id = ?')
+    .run(item.name, item.category, item.description, item.locationFound, req.params.id);
+  res.json(findItem(req.params.id));
+});
+
+// POST /api/reset  ->  for the demo: delete all changes and load the sample items again
+app.post('/api/reset', (req, res) => {
+  db.exec("DELETE FROM items; DELETE FROM sqlite_sequence WHERE name = 'items'");
+  addSampleItems();
+  res.json({ message: 'Sample items loaded' });
+});
+
 // ======================= start =======================
 
 const PORT = process.env.PORT || 3000;
