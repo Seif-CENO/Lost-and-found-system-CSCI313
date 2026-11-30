@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nile University Lost &amp; Found</title>
+  <link rel="icon" href="images/nu-logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cards.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <main class="container">
+    <!-- The Active Lost Items counter. home.js fills it. -->
+    <section class="counter">
+      <div id="counter"></div>
+      <span class="counter-label">Active Lost Items</span>
+      <a href="add-item.html" class="btn btn-light">Add Lost Item</a>
+    </section>
+
+    <h2>Lost items waiting to be claimed</h2>
+    <div id="items-list" class="grid"></div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
