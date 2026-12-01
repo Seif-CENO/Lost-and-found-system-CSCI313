@@ -9,7 +9,8 @@ const express = require('express');
 const Database = require('better-sqlite3');
 
 const app = express();
-const db = new Database(path.join(__dirname, 'database.sqlite')); // the database is this one file
+// The database is this one file. (The tests set DB_FILE to use a temporary database instead.)
+const db = new Database(process.env.DB_FILE || path.join(__dirname, 'database.sqlite'));
 const CATEGORIES = ['Electronics', 'ID/Cards', 'Books', 'Personal Items', 'Accessories', 'Other'];
 
 // ======================= the database =======================
@@ -139,4 +140,10 @@ app.post('/api/reset', (req, res) => {
 // ======================= start =======================
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Lost & Found is running: open http://localhost:' + PORT));
+
+// Start listening only when we run "npm start". The tests load this file without starting the server.
+if (require.main === module) {
+  app.listen(PORT, () => console.log('Lost & Found is running: open http://localhost:' + PORT));
+}
+
+module.exports = app; // used by the tests
