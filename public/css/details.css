@@ -1,0 +1,10 @@
+/* details.css - the item details page. */
+
+.details { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
+.details dt { color: #566883; }
+.details dd { margin: 0; font-weight: bold; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .details { grid-template-columns: 1fr; }
+}
