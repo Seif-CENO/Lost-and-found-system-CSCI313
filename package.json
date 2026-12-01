@@ -4,7 +4,8 @@
   "description": "Nile University Lost & Found System (CSCI313, Phase 1): HTML, CSS and JavaScript website with a small Express + SQLite server",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "license": "MIT",
   "dependencies": {
