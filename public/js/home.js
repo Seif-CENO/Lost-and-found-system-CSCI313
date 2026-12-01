@@ -17,7 +17,18 @@ async function showHome() {
     list.innerHTML = '<p>No active lost items.</p>';
     return;
   }
-  list.innerHTML = items.map(item => createItemCard(item)).join('');
+  list.innerHTML = items.map(item => createItemCard(item, recoverButton(item))).join('');
+}
+
+// The "Mark as Recovered" button shown under each card.
+function recoverButton(item) {
+  return '<button class="btn btn-small" onclick="handleRecover(' + item.id + ')">Mark as Recovered</button>';
+}
+
+// Runs when the user presses "Mark as Recovered".
+async function handleRecover(id) {
+  await markAsRecovered(id); // from recovery.js: the server changes the status
+  await showHome(); // draw the list again: the counter goes down by one
 }
 
 showHome();
