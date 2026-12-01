@@ -86,8 +86,8 @@ Errors come back as `{ "error": "message" }` with status 400 (wrong data) or 404
 | Member | Main work | GitHub username |
 | --- | --- | --- |
 | Seif Allah | Project setup, Express server and database, basic API tests, README, GitHub Project and milestones | [@Seif-CENO](https://github.com/Seif-CENO) |
-| Lujine Ahmed | GitHub Actions workflow, layout and theme, home page with the counter, counter label, Scrum notes | _add username_ |
-| Abdullah Ayman | Connecting the website to the server (`storage.js`), Add item, Edit item, name length limit | _add username_ |
-| Mustafa Afifi | Mark as recovered, Undo recovery, Search (and its bug fix), item details page | _add username_ |
+| Lujine Ahmed | GitHub Actions workflow, layout and theme, home page with the counter, counter label, Scrum notes | [@LujiEsmat](https://github.com/LujiEsmat) |
+| Abdullah Ayman | Connecting the website to the server (`storage.js`), Add item, Edit item, name length limit | [@Mustafa-Ahmed578](https://github.com/Mustafa-Ahmed578) |
+| Mustafa Afifi | Mark as recovered, Undo recovery, Search (and its bug fix), item details page | [abdullahayman000](https://github.com/abdullahayman000) |
 
 Course: CSCI313 Software Engineering, Nile University.
