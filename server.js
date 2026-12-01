@@ -62,6 +62,7 @@ function readItem(body) {
     locationFound: String(body.locationFound || '').trim(),
   };
   if (item.name === '' || item.locationFound === '') return { error: 'Please fill in the item name and where it was found.' };
+  if (item.name.length > 100) return { error: 'The item name must be 100 characters or less.' };
   if (!CATEGORIES.includes(item.category)) return { error: 'Please choose a category.' };
   return { item };
 }
