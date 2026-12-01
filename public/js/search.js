@@ -19,8 +19,8 @@ async function showSearch() {
       // Only digits: search by Item ID.
       results = results.filter(item => item.id === Number(q));
     } else {
-      // Text: search by category (it has to be written exactly like the category name).
-      results = results.filter(item => item.category === q);
+      // Text: search by category. Capital letters do not matter and a part of the name is enough.
+      results = results.filter(item => item.category.toLowerCase().includes(q.toLowerCase()));
     }
   }
   if (category !== '') {
