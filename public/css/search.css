@@ -1,0 +1,6 @@
+/* search.css - the search results page: category tabs. */
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.tab { border: 1px solid var(--border); background: white; color: var(--text); padding: 6px 14px; border-radius: 20px; text-decoration: none; }
+.tab:hover { border-color: var(--blue); }
+.tab-active { background: var(--navy); color: white; border-color: var(--navy); }
