@@ -118,6 +118,16 @@ app.patch('/api/items/:id/recover', (req, res) => {
   res.json(findItem(item.id));
 });
 
+// PATCH /api/items/3/restore  ->  undo a recovery: the item is available again.
+app.patch('/api/items/:id/restore', (req, res) => {
+  const item = findItem(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  if (item.status === 'available') return res.status(400).json({ error: 'This item is already available.' });
+
+  db.prepare("UPDATE items SET status = 'available', recoveredAt = NULL WHERE id = ?").run(item.id);
+  res.json(findItem(item.id));
+});
+
 // POST /api/reset  ->  for the demo: delete all changes and load the sample items again
 app.post('/api/reset', (req, res) => {
   db.exec("DELETE FROM items; DELETE FROM sqlite_sequence WHERE name = 'items'");

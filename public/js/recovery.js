@@ -5,3 +5,8 @@
 function markAsRecovered(id) {
   return request('/api/items/' + id + '/recover', 'PATCH');
 }
+
+// PATCH /api/items/3/restore  ->  Undo: the server makes the item available again.
+function undoRecovery(id) {
+  return request('/api/items/' + id + '/restore', 'PATCH');
+}
