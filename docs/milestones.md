@@ -1,0 +1,20 @@
+# Milestones
+
+Each milestone is also created on GitHub (Issues tab -> Milestones) and every issue belongs to one of them.
+Update the **Status** column when a milestone is finished.
+
+| Milestone | Goal | Issues (features) | Due date | Status |
+| --- | --- | --- | --- | --- |
+| Sprint 1 - Setup & Server | The project runs: package.json, GitHub Actions, Express server + SQLite, layout and theme, API client | Project setup, GitHub Actions workflow, Express server and database, Layout and theme, API client | 2026-12-01 | Done |
+| Sprint 2 - Core Features | Every core feature works in the browser | Home page with counter, Add item, Mark as recovered, Search, Edit item, Undo recovery, Item details page | 2026-12-01 | Done |
+| Sprint 3 - Quality & Docs | Bugs fixed, limits added, tests, documentation | Name length limit, Basic API tests, Search bug fix, Counter label, Final README, Agile docs | 2026-12-02 | Done |
+| Phase 2 - Engineering, Agile & DevOps | 2 new features per student (feature branches), full test suite, UML diagrams, SRS, CI/CD and live deployment | (to be planned in the Phase 2 sprint planning meeting) | final lab session | Not started |
+
+## Definition of Done (used for every issue)
+
+- The code is on its own branch, never committed directly to `main`.
+- A pull request links the issue with `Closes #N`.
+- GitHub Actions is green (the code installs, the syntax check passes, the tests pass).
+- A teammate reviewed and approved the pull request.
+- The pull request is merged with a merge commit and the branch is deleted.
+- The issue is closed and its card is in the **Done** column of the Project board.
