@@ -28,7 +28,23 @@ function recoverButton(item) {
 // Runs when the user presses "Mark as Recovered".
 async function handleRecover(id) {
   await markAsRecovered(id); // from recovery.js: the server changes the status
+  await showUndoMessage(id); // "... was marked as recovered. Undo"
   await showHome(); // draw the list again: the counter goes down by one
+}
+
+// Shows the message with the Undo button.
+async function showUndoMessage(id) {
+  const item = await getItemById(id);
+  document.getElementById('message').innerHTML =
+    '<div class="notice">"' + esc(item.name) + '" was marked as recovered. ' +
+    '<button onclick="handleUndo(' + id + ')">Undo</button></div>';
+}
+
+// Runs when the user presses "Undo".
+async function handleUndo(id) {
+  await undoRecovery(id); // from recovery.js
+  document.getElementById('message').innerHTML = '';
+  await showHome(); // the counter goes up by one again
 }
 
 showHome();

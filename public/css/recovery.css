@@ -1,0 +1,4 @@
+/* recovery.css - the "marked as recovered, Undo" message on the home page. */
+
+.notice { background: #e2f4e9; border: 1px solid var(--green); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+.notice button { margin-left: 12px; background: var(--green); color: white; border: none; padding: 5px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
