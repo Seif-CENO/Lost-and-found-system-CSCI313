@@ -10,6 +10,7 @@ async function showHome() {
   // 2. The counter is simply how many available items there are.
   // (We draw a new <span> each time, so the number "pops" when it changes.)
   document.getElementById('counter').innerHTML = '<span class="counter-number">' + items.length + '</span>';
+  document.getElementById('counter-label').textContent = items.length === 1 ? 'Active Lost Item' : 'Active Lost Items';
 
   // 3. The list of cards.
   const list = document.getElementById('items-list');
