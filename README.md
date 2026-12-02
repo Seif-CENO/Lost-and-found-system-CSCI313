@@ -87,7 +87,16 @@ Errors come back as `{ "error": "message" }` with status 400 (wrong data) or 404
 | --- | --- | --- |
 | Seif Allah | Project setup, Express server and database, basic API tests, README, GitHub Project and milestones | [@Seif-CENO](https://github.com/Seif-CENO) |
 | Lujine Ahmed | GitHub Actions workflow, layout and theme, home page with the counter, counter label, Scrum notes | [@LujiEsmat](https://github.com/LujiEsmat) |
-| Abdullah Ayman | Connecting the website to the server (`storage.js`), Add item, Edit item, name length limit | [@Mustafa-Ahmed578](https://github.com/Mustafa-Ahmed578) |
-| Mustafa Afifi | Mark as recovered, Undo recovery, Search (and its bug fix), item details page | [abdullahayman000](https://github.com/abdullahayman000) |
+| Abdullah Ayman | Connecting the website to the server (`storage.js`), Add item, Edit item, name length limit | [abdullahayman000](https://github.com/abdullahayman000) |
+| Mustafa Afifi | Mark as recovered, Undo recovery, Search (and its bug fix), item details page | [@Mustafa-Ahmed578](https://github.com/Mustafa-Ahmed578) |
+
+## Upcoming plans:
+- **Account system** where every user has his/her own account. Furthermore, every account will have a certain status whether an admin, student, doctor, ...etc.
+          Each with differing features (e.g., an admin is able add a new lost item or undo a "marked as recovered" item).
+- A **Login System** so every account has a password and an email bound to it to manage access to the lost/recovered items.
+- A form for every item, so that users fill this form with the required credentials, then the form is submitted to either an admin or a **Checking System** such that
+          the ID of the item is compared with the ID of the student.
+- If a submitted form is checked and the item belongs to the user after passing the Checking System, an email will be sent to the user that the item is available for pickup
+          in the registrar office and require the user to bring his own ID and (possibly) his national ID as well.
 
 Course: CSCI313 Software Engineering, Nile University.
