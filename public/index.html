@@ -13,14 +13,14 @@
   <header class="navbar" id="navbar"></header>
 
   <main class="container">
-    <!-- The Active Lost Items counter. home.js fills it. -->
+    <!-- The Active Lost Items counter. home.js fills it and sets the action button for the user's role. -->
     <section class="counter">
       <div id="counter"></div>
       <span class="counter-label" id="counter-label">Active Lost Items</span>
-      <a href="add-item.html" class="btn btn-light">Add Lost Item</a>
+      <span id="counter-action"></span>
     </section>
 
-    <!-- "Item marked as recovered. Undo" message -->
+    <!-- "Item marked as recovered. Undo" message (for admins) -->
     <div id="message"></div>
 
     <h2>Lost items waiting to be claimed</h2>
