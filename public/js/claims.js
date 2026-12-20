@@ -17,7 +17,11 @@ async function showClaims() {
     return;
   }
 
-  const allClaims = await getAllClaims();
+  const [allClaims, stats] = await Promise.all([
+    getAllClaims(),
+    getAdminStats().catch(() => null),
+  ]);
+  drawStatsBar(stats);
   drawFilterTabs(allClaims);
 
   const visible = currentFilter === 'all'
@@ -30,6 +34,24 @@ async function showClaims() {
   }
 
   list.innerHTML = visible.map(drawClaimCard).join('');
+}
+
+function drawStatsBar(stats) {
+  const bar = document.getElementById('stats-bar');
+  if (!bar) return;
+  if (!stats) {
+    bar.innerHTML = '';
+    return;
+  }
+  const boxes = [
+    ['Available Items', stats.availableItems],
+    ['Recovered Items', stats.recoveredItems],
+    ['Pending Claims', stats.pendingClaims],
+    ['Pickup Emails Sent', stats.emailsSent],
+  ];
+  bar.innerHTML = boxes
+    .map(([label, count]) => '<div class="stat-box"><strong>' + count + '</strong><span>' + label + '</span></div>')
+    .join('');
 }
 
 function drawFilterTabs(allClaims) {
