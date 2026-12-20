@@ -1,7 +1,7 @@
 // server.js - the Express web server and SQLite REST API.
 //   1. Serves the website files from the "public" folder.
 //   2. Manages user accounts & sessions (admin, student, doctor, staff).
-//   3. Manages lost & recovered items with role-based permissions.
+//   3. Manages lost & recovered items, item claim forms, the Checking System, and pickup emails.
 //
 // Start it with:  npm start      then open  http://localhost:3000
 
@@ -79,6 +79,33 @@ db.exec(`
     token     TEXT PRIMARY KEY,
     userId    INTEGER NOT NULL,
     createdAt TEXT NOT NULL
+  );
+`);
+
+// 3. Claims and pickup emails tables.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS claims (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    itemId               INTEGER NOT NULL,
+    userId               INTEGER NOT NULL,
+    claimantUniversityId TEXT NOT NULL,
+    proofDescription     TEXT NOT NULL,
+    submitTo             TEXT NOT NULL DEFAULT 'checking-system', -- 'checking-system' or 'admin'
+    status               TEXT NOT NULL DEFAULT 'pending',         -- 'pending', 'approved', 'rejected'
+    checkedBy            TEXT NOT NULL DEFAULT '',
+    reviewNote           TEXT NOT NULL DEFAULT '',
+    createdAt            TEXT NOT NULL,
+    reviewedAt           TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS emails (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId  INTEGER NOT NULL,
+    claimId INTEGER,
+    toEmail TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body    TEXT NOT NULL,
+    sentAt  TEXT NOT NULL
   );
 `);
 
@@ -182,6 +209,33 @@ function readItem(body, existing) {
   if (item.ownerUniversityId.length > 40) return { error: 'The Owner University ID must be 40 characters or less.' };
   if (!CATEGORIES.includes(item.category)) return { error: 'Please choose a category.' };
   return { item };
+}
+
+// Sends a pickup email to the user's bound email address (saved in the database and logged on the server).
+function sendPickupEmail(user, item, claimId, checkedBy) {
+  const subject = 'NU Lost & Found: "' + item.name + '" (Item #' + item.id + ') is ready for pickup';
+  const idDocuments = item.requireNationalId
+    ? '- Your Nile University ID (' + user.universityId + ')\n- Your National ID (REQUIRED for this item)'
+    : '- Your Nile University ID (' + user.universityId + ')\n- Your National ID (if your University ID is the lost item)';
+
+  const body =
+    'Dear ' + user.name + ',\n\n' +
+    'Good news! Your claim for "' + item.name + '" (Item ID: ' + item.id + ', found at ' + item.locationFound + ') ' +
+    'has been verified by ' + checkedBy + '.\n\n' +
+    'Your item is now available for pickup in the Registrar Office (Main Building, Nile University).\n\n' +
+    'Please bring the following identification with you:\n' +
+    idDocuments + '\n\n' +
+    'Best regards,\nNile University Registrar Office - Lost & Found';
+
+  const sentAt = new Date().toISOString();
+  const result = db
+    .prepare('INSERT INTO emails (userId, claimId, toEmail, subject, body, sentAt) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(user.id, claimId, user.email, subject, body, sentAt);
+
+  if (!process.env.DB_FILE) {
+    console.log('[EMAIL] Sent pickup notice to ' + user.email + ' for item #' + item.id);
+  }
+  return db.prepare('SELECT * FROM emails WHERE id = ?').get(result.lastInsertRowid);
 }
 
 // ======================= middleware =======================
@@ -345,13 +399,177 @@ app.patch('/api/items/:id/restore', requireAdmin, (req, res) => {
   res.json(formatItem(findItem(item.id), req.user));
 });
 
+// ======================= claims, checking system & emails API =======================
+
+// POST /api/items/:id/claims  ->  submit a claim form to either the Checking System or an Admin
+app.post('/api/items/:id/claims', requireLogin, (req, res) => {
+  if (req.user.role === 'admin') {
+    return res.status(403).json({ error: 'Admin accounts manage items directly. Use a student, doctor or staff account to submit a claim.' });
+  }
+
+  const item = findItem(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  if (item.status === 'recovered') return res.status(400).json({ error: 'This item has already been recovered.' });
+
+  const claimantUniversityId = String(req.body.claimantUniversityId || '').trim();
+  const proofDescription = String(req.body.proofDescription || '').trim();
+  const submitTo = req.body.submitTo === 'admin' ? 'admin' : 'checking-system';
+
+  if (claimantUniversityId === '' || proofDescription === '') {
+    return res.status(400).json({ error: 'Please fill in your University ID and proof description.' });
+  }
+  if (claimantUniversityId.toLowerCase() !== req.user.universityId.toLowerCase()) {
+    return res.status(400).json({ error: 'The University ID must match your account (' + req.user.universityId + ').' });
+  }
+  if (proofDescription.length > 500) {
+    return res.status(400).json({ error: 'Proof description must be 500 characters or less.' });
+  }
+
+  const existingPending = db
+    .prepare("SELECT id FROM claims WHERE itemId = ? AND userId = ? AND status = 'pending'")
+    .get(item.id, req.user.id);
+  if (existingPending) {
+    return res.status(400).json({ error: 'You already have a pending claim for this item.' });
+  }
+
+  const now = new Date().toISOString();
+  let status = 'pending';
+  let checkedBy = '';
+  let reviewNote = 'Submitted to Registrar Admin for review.';
+  let reviewedAt = null;
+
+  // Run the Checking System if selected: compare the ID on the item with the user's University ID.
+  if (submitTo === 'checking-system') {
+    const itemOwnerId = (item.ownerUniversityId || '').trim().toLowerCase();
+    const studentId = req.user.universityId.trim().toLowerCase();
+
+    if (itemOwnerId !== '' && itemOwnerId === studentId) {
+      status = 'approved';
+      checkedBy = 'Checking System';
+      reviewNote = 'Passed Checking System: University ID matched the ID recorded on the item.';
+      reviewedAt = now;
+    } else if (itemOwnerId !== '' && itemOwnerId !== studentId) {
+      status = 'rejected';
+      checkedBy = 'Checking System';
+      reviewNote = 'Checking System: your University ID did not match the ID on this item. If you think this is an error, submit to Admin Review.';
+      reviewedAt = now;
+    } else {
+      status = 'pending';
+      reviewNote = 'No University ID is written on this item — forwarded to an Admin for manual check.';
+    }
+  }
+
+  const insertResult = db
+    .prepare('INSERT INTO claims (itemId, userId, claimantUniversityId, proofDescription, submitTo, status, checkedBy, reviewNote, createdAt, reviewedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(item.id, req.user.id, claimantUniversityId, proofDescription, submitTo, status, checkedBy, reviewNote, now, reviewedAt);
+
+  const claimId = insertResult.lastInsertRowid;
+  let emailSent = false;
+
+  if (status === 'approved') {
+    db.prepare("UPDATE items SET status = 'recovered', recoveredAt = ? WHERE id = ?").run(now, item.id);
+    db.prepare("UPDATE claims SET status = 'rejected', checkedBy = 'Checking System', reviewNote = 'Item was verified and claimed by its owner.', reviewedAt = ? WHERE itemId = ? AND id != ? AND status = 'pending'")
+      .run(now, item.id, claimId);
+    sendPickupEmail(req.user, item, claimId, 'the Checking System');
+    emailSent = true;
+  }
+
+  const saved = db.prepare('SELECT * FROM claims WHERE id = ?').get(claimId);
+  res.status(201).json({ ...saved, emailSent });
+});
+
+// GET /api/my-claims  ->  claims submitted by the logged-in user
+app.get('/api/my-claims', requireLogin, (req, res) => {
+  const rows = db.prepare(`
+    SELECT claims.*, items.name AS itemName, items.category AS itemCategory,
+           items.locationFound AS itemLocation, items.requireNationalId AS itemRequireNationalId
+    FROM claims
+    JOIN items ON items.id = claims.itemId
+    WHERE claims.userId = ?
+    ORDER BY claims.id DESC
+  `).all(req.user.id);
+  res.json(rows);
+});
+
+// GET /api/my-emails  ->  pickup emails sent to the logged-in user's email
+app.get('/api/my-emails', requireLogin, (req, res) => {
+  const rows = db.prepare('SELECT * FROM emails WHERE userId = ? ORDER BY id DESC').all(req.user.id);
+  res.json(rows);
+});
+
+// GET /api/claims  ->  all claims for the Admin review page
+app.get('/api/claims', requireAdmin, (req, res) => {
+  const rows = db.prepare(`
+    SELECT claims.*,
+           items.name AS itemName, items.category AS itemCategory, items.locationFound AS itemLocation,
+           items.ownerUniversityId AS itemOwnerUniversityId, items.requireNationalId AS itemRequireNationalId,
+           items.status AS itemStatus,
+           users.name AS userName, users.email AS userEmail, users.role AS userRole, users.universityId AS userUniversityId
+    FROM claims
+    JOIN items ON items.id = claims.itemId
+    JOIN users ON users.id = claims.userId
+    ORDER BY claims.id DESC
+  `).all();
+  res.json(rows);
+});
+
+// PATCH /api/claims/:id/approve  ->  admin approves a pending claim and sends the pickup email
+app.patch('/api/claims/:id/approve', requireAdmin, (req, res) => {
+  const claim = db.prepare('SELECT * FROM claims WHERE id = ?').get(req.params.id);
+  if (!claim) return res.status(404).json({ error: 'Claim not found' });
+  if (claim.status !== 'pending') return res.status(400).json({ error: 'This claim has already been reviewed.' });
+
+  const item = findItem(claim.itemId);
+  if (!item) return res.status(404).json({ error: 'Item not found' });
+  if (item.status === 'recovered') return res.status(400).json({ error: 'This item has already been recovered.' });
+
+  // Admin can decide whether the claimant must also bring their National ID at pickup.
+  if (req.body && req.body.requireNationalId !== undefined) {
+    db.prepare('UPDATE items SET requireNationalId = ? WHERE id = ?').run(req.body.requireNationalId ? 1 : 0, item.id);
+  }
+
+  const now = new Date().toISOString();
+  const note = String((req.body && req.body.reviewNote) || '').trim() || 'Approved by Registrar Admin.';
+  const checkedBy = 'Admin (' + req.user.name + ')';
+
+  db.prepare("UPDATE claims SET status = 'approved', checkedBy = ?, reviewNote = ?, reviewedAt = ? WHERE id = ?")
+    .run(checkedBy, note, now, claim.id);
+  db.prepare("UPDATE items SET status = 'recovered', recoveredAt = ? WHERE id = ?")
+    .run(now, item.id);
+  db.prepare("UPDATE claims SET status = 'rejected', checkedBy = ?, reviewNote = 'Another claim for this item was verified and approved.', reviewedAt = ? WHERE itemId = ? AND id != ? AND status = 'pending'")
+    .run(checkedBy, now, item.id, claim.id);
+
+  const updatedItem = findItem(item.id);
+  const claimUser = db.prepare('SELECT * FROM users WHERE id = ?').get(claim.userId);
+  sendPickupEmail(claimUser, updatedItem, claim.id, 'Registrar Admin');
+
+  res.json({ ...db.prepare('SELECT * FROM claims WHERE id = ?').get(claim.id), emailSent: true });
+});
+
+// PATCH /api/claims/:id/reject  ->  admin rejects a pending claim
+app.patch('/api/claims/:id/reject', requireAdmin, (req, res) => {
+  const claim = db.prepare('SELECT * FROM claims WHERE id = ?').get(req.params.id);
+  if (!claim) return res.status(404).json({ error: 'Claim not found' });
+  if (claim.status !== 'pending') return res.status(400).json({ error: 'This claim has already been reviewed.' });
+
+  const now = new Date().toISOString();
+  const note = String((req.body && req.body.reviewNote) || '').trim() || 'Rejected by Registrar Admin.';
+  const checkedBy = 'Admin (' + req.user.name + ')';
+
+  db.prepare("UPDATE claims SET status = 'rejected', checkedBy = ?, reviewNote = ?, reviewedAt = ? WHERE id = ?")
+    .run(checkedBy, note, now, claim.id);
+  res.json(db.prepare('SELECT * FROM claims WHERE id = ?').get(claim.id));
+});
+
 // POST /api/reset  ->  for the demo: reset all tables back to the sample data
 app.post('/api/reset', (req, res) => {
   db.exec(`
+    DELETE FROM emails;
+    DELETE FROM claims;
     DELETE FROM sessions;
     DELETE FROM items;
     DELETE FROM users;
-    DELETE FROM sqlite_sequence WHERE name IN ('items', 'users');
+    DELETE FROM sqlite_sequence WHERE name IN ('items', 'users', 'claims', 'emails');
   `);
   addSampleItems();
   addSampleUsers();
