@@ -1,5 +1,11 @@
-/* forms.css - the Add Item and Edit Item forms. */
+/* forms.css - the Add Item, Edit Item, Login, Register and Claim forms. */
 
 .form { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .form label { display: flex; flex-direction: column; gap: 6px; font-weight: bold; }
 .form input, .form select, .form textarea { padding: 10px; border: 1px solid #aab8cf; border-radius: 6px; font-size: 15px; font-family: inherit; font-weight: normal; }
+.form .checkbox-row { flex-direction: row; align-items: center; gap: 10px; font-weight: normal; cursor: pointer; }
+.form .checkbox-row input { width: 18px; height: 18px; margin: 0; }
+.hint { font-size: 13px; color: #566883; font-weight: normal; }
+.demo-box { background: white; border: 1px solid var(--border); border-left: 5px solid var(--blue); border-radius: 8px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.demo-box h3 { font-size: 15px; margin-bottom: 8px; }
+.demo-box ul { margin: 0; padding-left: 18px; line-height: 1.7; }

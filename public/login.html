@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In - Nile University Lost &amp; Found</title>
+  <link rel="icon" href="images/nu-logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <main class="container narrow">
+    <h1>Log In</h1>
+    <p>Sign in with your Nile University account to claim lost items or manage the system.</p>
+
+    <form class="form" id="login-form">
+      <label>
+        Email
+        <input id="email" type="email" required placeholder="you@nu.edu.eg">
+      </label>
+
+      <label>
+        Password
+        <input id="password" type="password" required>
+      </label>
+
+      <p class="error" id="form-error" hidden></p>
+      <button type="submit" class="btn">Log In</button>
+    </form>
+
+    <p style="margin-top: 14px;">Don't have an account yet? <a href="register.html">Create an account</a></p>
+
+    <div class="demo-box">
+      <h3>Sample accounts (for testing &amp; demo)</h3>
+      <ul>
+        <li><strong>Admin:</strong> <code>admin@nu.edu.eg</code> / <code>admin123</code> (ID: <code>ADM-001</code>)</li>
+        <li><strong>Student:</strong> <code>student@nu.edu.eg</code> / <code>student123</code> (ID: <code>241001234</code> &mdash; matches Item #1)</li>
+        <li><strong>Doctor:</strong> <code>doctor@nu.edu.eg</code> / <code>doctor123</code> (ID: <code>DOC-102</code> &mdash; matches Item #2)</li>
+        <li><strong>Staff:</strong> <code>staff@nu.edu.eg</code> / <code>staff123</code> (ID: <code>STF-205</code>)</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
