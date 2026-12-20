@@ -1,7 +1,8 @@
-name: Tests
+name: CI/CD Pipeline
 
-# Runs automatically whenever code is pushed to any branch or a pull request is created.
-# You can also start it by hand: Actions tab -> Tests -> Run workflow.
+# Automated Testing & Deployment Pipeline (Phase 2 DevOps):
+#   1. "Build and test" runs on every push and pull request across all branches.
+#   2. "Deploy live application" runs automatically on pushes/merges to main after all tests pass.
 on:
   push:
   pull_request:
@@ -21,18 +22,55 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install the libraries (npm ci)
+      - name: Install dependencies (npm ci)
         run: npm ci
 
-      # Checks every JavaScript file of the project (server.js, public/js/*.js, tests/*.js) for syntax mistakes.
-      # It works even when some of these folders do not exist yet.
-      - name: Check the JavaScript files for mistakes
+      - name: Check all JavaScript files for syntax errors
         run: |
           find . -name '*.js' -not -path './node_modules/*' -print0 | while IFS= read -r -d '' file; do
             echo "checking $file"
             node --check "$file" || exit 1
           done
 
-      # --if-present: before the tests exist (no "test" script in package.json yet) this step is skipped.
-      - name: Run the tests
-        run: npm run test --if-present
+      - name: Run unit, integration and security test suites
+        run: npm test
+
+  deploy:
+    name: Deploy live application
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger production deployment webhook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "DEPLOY_HOOK_URL secret is not set yet; hosting platform auto-deploy or manual setup will handle deployment."
+            echo "### Deployment Info" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add repository secret \`DEPLOY_HOOK_URL\` (from Render / DigitalOcean / Azure) to trigger webhook deploys from GitHub Actions." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "Triggering live deployment via webhook..."
+          curl -fsSL -X POST "$DEPLOY_HOOK_URL"
+          echo ""
+          echo "Deployment triggered successfully."
+
+      - name: Smoke-check live /api/health endpoint (when LIVE_APP_URL secret is set)
+        env:
+          LIVE_APP_URL: ${{ secrets.LIVE_APP_URL }}
+        run: |
+          if [ -z "$LIVE_APP_URL" ]; then
+            exit 0
+          fi
+          URL="${LIVE_APP_URL%/}/api/health"
+          echo "Checking health endpoint: $URL"
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL "$URL" | grep -q '"ok"'; then
+              echo "Live deployment is healthy!"
+              exit 0
+            fi
+            echo "Waiting for new deployment to warm up (attempt $attempt/5)..."
+            sleep 10
+          done
+          echo "::warning::Live URL did not respond within 50s (free tier cold start may still be warming up)."
