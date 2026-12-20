@@ -137,6 +137,10 @@ function rejectClaim(claimId, reviewNote) {
   return request('/api/claims/' + claimId + '/reject', 'PATCH', { reviewNote: reviewNote || '' });
 }
 
+function getAdminStats() {
+  return request('/api/stats');
+}
+
 // Demo: resets all sample items and sample accounts.
 // Open the browser console (F12) and type  resetData()
 async function resetData() {
