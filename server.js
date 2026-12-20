@@ -10,29 +10,17 @@ const crypto = require('crypto');
 const express = require('express');
 const Database = require('better-sqlite3');
 
+const {
+  hashPassword,
+  verifyPassword,
+  validateItemInput,
+  validateRegistrationInput,
+  evaluateCheckingSystem,
+} = require('./validators');
+
 const app = express();
 // The database is this one file. (The tests set DB_FILE to use a temporary database instead.)
 const db = new Database(process.env.DB_FILE || path.join(__dirname, 'database.sqlite'));
-
-const CATEGORIES = ['Electronics', 'ID/Cards', 'Books', 'Personal Items', 'Accessories', 'Other'];
-const PUBLIC_ROLES = ['student', 'doctor', 'staff']; // roles available on the Sign Up page
-
-// ======================= password helpers =======================
-
-// Hashes a password with a random salt using Node's built-in crypto library.
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  return salt + ':' + hash;
-}
-
-// Checks whether a plain password matches a saved "salt:hash" string.
-function verifyPassword(password, stored) {
-  const parts = String(stored || '').split(':');
-  if (parts.length !== 2) return false;
-  const hashBuffer = crypto.scryptSync(password, parts[0], 64);
-  return crypto.timingSafeEqual(hashBuffer, Buffer.from(parts[1], 'hex'));
-}
 
 // ======================= the database =======================
 
@@ -190,25 +178,7 @@ function formatItem(row, user) {
 }
 
 function readItem(body, existing) {
-  const hasOwnerField = body.ownerUniversityId !== undefined;
-  const hasNationalField = body.requireNationalId !== undefined;
-  const item = {
-    name: String(body.name || '').trim(),
-    category: String(body.category || ''),
-    description: String(body.description || '').trim(),
-    locationFound: String(body.locationFound || '').trim(),
-    ownerUniversityId: hasOwnerField
-      ? String(body.ownerUniversityId || '').trim()
-      : (existing ? existing.ownerUniversityId : ''),
-    requireNationalId: hasNationalField
-      ? (body.requireNationalId ? 1 : 0)
-      : (existing ? existing.requireNationalId : 0),
-  };
-  if (item.name === '' || item.locationFound === '') return { error: 'Please fill in the item name and where it was found.' };
-  if (item.name.length > 100) return { error: 'The item name must be 100 characters or less.' };
-  if (item.ownerUniversityId.length > 40) return { error: 'The Owner University ID must be 40 characters or less.' };
-  if (!CATEGORIES.includes(item.category)) return { error: 'Please choose a category.' };
-  return { item };
+  return validateItemInput(body, existing);
 }
 
 // Sends a pickup email to the user's bound email address (saved in the database and logged on the server).
@@ -274,22 +244,10 @@ function requireAdmin(req, res, next) {
 
 // POST /api/auth/register  ->  create a student, doctor or staff account
 app.post('/api/auth/register', (req, res) => {
-  const name = String(req.body.name || '').trim();
-  const email = String(req.body.email || '').trim().toLowerCase();
-  const password = String(req.body.password || '');
-  const role = String(req.body.role || 'student').trim().toLowerCase();
-  const universityId = String(req.body.universityId || '').trim();
+  const { account, error } = validateRegistrationInput(req.body);
+  if (error) return res.status(400).json({ error });
 
-  if (name === '' || email === '' || universityId === '') {
-    return res.status(400).json({ error: 'Please fill in your name, email and University ID.' });
-  }
-  if (name.length > 100) return res.status(400).json({ error: 'Name must be 100 characters or less.' });
-  if (!email.includes('@') || !email.includes('.')) return res.status(400).json({ error: 'Please enter a valid email address.' });
-  if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
-  if (!PUBLIC_ROLES.includes(role)) {
-    return res.status(400).json({ error: 'Please choose Student, Doctor or Staff. Admin accounts are managed by the university.' });
-  }
-  if (universityId.length > 40) return res.status(400).json({ error: 'University ID must be 40 characters or less.' });
+  const { name, email, password, role, universityId } = account;
 
   if (db.prepare('SELECT id FROM users WHERE LOWER(email) = ?').get(email)) {
     return res.status(400).json({ error: 'An account with this email already exists.' });
@@ -413,7 +371,6 @@ app.post('/api/items/:id/claims', requireLogin, (req, res) => {
 
   const claimantUniversityId = String(req.body.claimantUniversityId || '').trim();
   const proofDescription = String(req.body.proofDescription || '').trim();
-  const submitTo = req.body.submitTo === 'admin' ? 'admin' : 'checking-system';
 
   if (claimantUniversityId === '' || proofDescription === '') {
     return res.status(400).json({ error: 'Please fill in your University ID and proof description.' });
@@ -433,35 +390,12 @@ app.post('/api/items/:id/claims', requireLogin, (req, res) => {
   }
 
   const now = new Date().toISOString();
-  let status = 'pending';
-  let checkedBy = '';
-  let reviewNote = 'Submitted to Registrar Admin for review.';
-  let reviewedAt = null;
-
-  // Run the Checking System if selected: compare the ID on the item with the user's University ID.
-  if (submitTo === 'checking-system') {
-    const itemOwnerId = (item.ownerUniversityId || '').trim().toLowerCase();
-    const studentId = req.user.universityId.trim().toLowerCase();
-
-    if (itemOwnerId !== '' && itemOwnerId === studentId) {
-      status = 'approved';
-      checkedBy = 'Checking System';
-      reviewNote = 'Passed Checking System: University ID matched the ID recorded on the item.';
-      reviewedAt = now;
-    } else if (itemOwnerId !== '' && itemOwnerId !== studentId) {
-      status = 'rejected';
-      checkedBy = 'Checking System';
-      reviewNote = 'Checking System: your University ID did not match the ID on this item. If you think this is an error, submit to Admin Review.';
-      reviewedAt = now;
-    } else {
-      status = 'pending';
-      reviewNote = 'No University ID is written on this item — forwarded to an Admin for manual check.';
-    }
-  }
+  const decision = evaluateCheckingSystem(req.body.submitTo, item.ownerUniversityId, req.user.universityId, now);
+  const { status, checkedBy, reviewNote, reviewedAt } = decision;
 
   const insertResult = db
     .prepare('INSERT INTO claims (itemId, userId, claimantUniversityId, proofDescription, submitTo, status, checkedBy, reviewNote, createdAt, reviewedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(item.id, req.user.id, claimantUniversityId, proofDescription, submitTo, status, checkedBy, reviewNote, now, reviewedAt);
+    .run(item.id, req.user.id, claimantUniversityId, proofDescription, decision.submitTo, status, checkedBy, reviewNote, now, reviewedAt);
 
   const claimId = insertResult.lastInsertRowid;
   let emailSent = false;
@@ -559,6 +493,30 @@ app.patch('/api/claims/:id/reject', requireAdmin, (req, res) => {
   db.prepare("UPDATE claims SET status = 'rejected', checkedBy = ?, reviewNote = ?, reviewedAt = ? WHERE id = ?")
     .run(checkedBy, note, now, claim.id);
   res.json(db.prepare('SELECT * FROM claims WHERE id = ?').get(claim.id));
+});
+
+// ======================= health & admin stats API =======================
+
+// GET /api/health  ->  used by cloud hosting & GitHub Actions deployment checks
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'nu-lost-found',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// GET /api/stats  ->  summary counts for the Admin Claims & System Overview page
+app.get('/api/stats', requireAdmin, (req, res) => {
+  res.json({
+    availableItems: db.prepare("SELECT COUNT(*) AS n FROM items WHERE status = 'available'").get().n,
+    recoveredItems: db.prepare("SELECT COUNT(*) AS n FROM items WHERE status = 'recovered'").get().n,
+    totalUsers: db.prepare('SELECT COUNT(*) AS n FROM users').get().n,
+    pendingClaims: db.prepare("SELECT COUNT(*) AS n FROM claims WHERE status = 'pending'").get().n,
+    approvedClaims: db.prepare("SELECT COUNT(*) AS n FROM claims WHERE status = 'approved'").get().n,
+    rejectedClaims: db.prepare("SELECT COUNT(*) AS n FROM claims WHERE status = 'rejected'").get().n,
+    emailsSent: db.prepare('SELECT COUNT(*) AS n FROM emails').get().n,
+  });
 });
 
 // POST /api/reset  ->  for the demo: reset all tables back to the sample data
