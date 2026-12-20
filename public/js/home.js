@@ -1,39 +1,54 @@
 // home.js - the home page: the Active Lost Items counter and the list of available items.
 
 async function showHome() {
-  // 1. Ask the server for all the items, keep only the available ones, newest first.
+  const user = getCurrentUser();
+
+  // 1. Set the right-side button inside the top counter banner according to the user's role.
+  const actionSpot = document.getElementById('counter-action');
+  if (user && user.role === 'admin') {
+    actionSpot.innerHTML = '<a href="add-item.html" class="btn btn-light">Add Lost Item</a>';
+  } else if (user) {
+    actionSpot.innerHTML = '<a href="my-claims.html" class="btn btn-light">My Claims &amp; Emails</a>';
+  } else {
+    actionSpot.innerHTML = '<a href="login.html" class="btn btn-light">Log In to Claim</a>';
+  }
+
+  // 2. Ask the server for all items, keep only the available ones, newest first.
   const allItems = await getItems();
   const items = allItems
     .filter(item => item.status === 'available')
     .sort((a, b) => b.id - a.id);
 
-  // 2. The counter is simply how many available items there are.
-  // (We draw a new <span> each time, so the number "pops" when it changes.)
+  // 3. Update the live counter.
   document.getElementById('counter').innerHTML = '<span class="counter-number">' + items.length + '</span>';
   document.getElementById('counter-label').textContent = items.length === 1 ? 'Active Lost Item' : 'Active Lost Items';
 
-  // 3. The list of cards.
+  // 4. Draw the list of cards.
   const list = document.getElementById('items-list');
   if (items.length === 0) {
     list.innerHTML = '<p>No active lost items.</p>';
     return;
   }
-  list.innerHTML = items.map(item => createItemCard(item, recoverButton(item))).join('');
+  list.innerHTML = items.map(item => createItemCard(item, cardButton(item, user))).join('');
 }
 
-// The "Mark as Recovered" button shown under each card.
-function recoverButton(item) {
-  return '<button class="btn btn-small" onclick="handleRecover(' + item.id + ')">Mark as Recovered</button>';
+// Admins see "Mark as Recovered"; students, doctors and staff see "Claim Item"; guests see "Log in to Claim".
+function cardButton(item, user) {
+  if (user && user.role === 'admin') {
+    return '<button class="btn btn-small" onclick="handleRecover(' + item.id + ')">Mark as Recovered</button>';
+  }
+  if (user) {
+    return '<a class="btn btn-small" href="claim-item.html?id=' + item.id + '">Claim Item</a>';
+  }
+  return '<a class="btn btn-outline btn-small" href="login.html?next=' + encodeURIComponent('claim-item.html?id=' + item.id) + '">Log in to Claim</a>';
 }
 
-// Runs when the user presses "Mark as Recovered".
 async function handleRecover(id) {
-  await markAsRecovered(id); // from recovery.js: the server changes the status
-  await showUndoMessage(id); // "... was marked as recovered. Undo"
-  await showHome(); // draw the list again: the counter goes down by one
+  await markAsRecovered(id);
+  await showUndoMessage(id);
+  await showHome();
 }
 
-// Shows the message with the Undo button.
 async function showUndoMessage(id) {
   const item = await getItemById(id);
   document.getElementById('message').innerHTML =
@@ -41,11 +56,10 @@ async function showUndoMessage(id) {
     '<button onclick="handleUndo(' + id + ')">Undo</button></div>';
 }
 
-// Runs when the user presses "Undo".
 async function handleUndo(id) {
-  await undoRecovery(id); // from recovery.js
+  await undoRecovery(id);
   document.getElementById('message').innerHTML = '';
-  await showHome(); // the counter goes up by one again
+  await showHome();
 }
 
 showHome();
