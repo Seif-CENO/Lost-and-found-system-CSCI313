@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - Nile University Lost &amp; Found</title>
+  <link rel="icon" href="images/nu-logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <main class="container narrow">
+    <h1>Create Account</h1>
+    <p>Bind your email and University ID to your account so you can claim lost items and receive Registrar pickup notices.</p>
+
+    <form class="form" id="register-form">
+      <label>
+        Full name
+        <input id="name" required maxlength="100" placeholder="e.g. Omar Khaled">
+      </label>
+
+      <label>
+        Email address
+        <input id="email" type="email" required placeholder="o.khaled@nu.edu.eg">
+      </label>
+
+      <label>
+        Account status (role)
+        <select id="role">
+          <option value="student">Student</option>
+          <option value="doctor">Doctor (Faculty)</option>
+          <option value="staff">University Staff</option>
+        </select>
+      </label>
+
+      <label>
+        Nile University ID
+        <input id="university-id" required maxlength="40" placeholder="e.g. 241009876 or DOC-204">
+        <span class="hint">Used by the Checking System when comparing your ID with a found item.</span>
+      </label>
+
+      <label>
+        Password (at least 6 characters)
+        <input id="password" type="password" required minlength="6">
+      </label>
+
+      <p class="error" id="form-error" hidden></p>
+      <button type="submit" class="btn">Create Account</button>
+    </form>
+
+    <p style="margin-top: 14px;">Already have an account? <a href="login.html">Log in</a></p>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>
