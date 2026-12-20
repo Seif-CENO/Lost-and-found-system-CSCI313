@@ -9,7 +9,7 @@ Update the **Status** column when a milestone is finished.
 | Sprint 2 - Core Features | Every core feature works in the browser | Home page with counter, Add item, Mark as recovered, Search, Edit item, Undo recovery, Item details page | 2026-12-01 | Done |
 | Sprint 3 - Quality & Docs | Bugs fixed, limits added, tests, documentation | Name length limit, Basic API tests, Search bug fix, Counter label, Final README, Agile docs | 2026-12-02 | Done |
 | Sprint 4 - Accounts, Claims & Pickup Emails | User accounts with roles (admin, student, doctor, staff), login/sign-up, claim form, Checking System vs Admin review, Registrar pickup emails | Auth & accounts API, Login & register pages, Role-based navbar & home UI, Owner ID & National ID fields, Claims + Checking System + email API, Claim form & Admin review board, My Claims & email inbox, Auth & claims API tests + README | 2026-12-06 | Done |
-| Phase 2 - Engineering, Agile & DevOps | Full test suite, UML/Use Case/Sequence/Class diagrams, SRS specification, CI/CD and live deployment | (to be planned in the Phase 2 sprint planning meeting) | final lab session | Not started |
+| Phase 2 - Engineering, Agile & DevOps | Pure validators & health/stats API, multi-field search & admin stats bar, 42-test suite (unit, BVA, integration, security), UML & Use Case diagrams, SRS specification, consolidated Scrum minutes, GitHub Actions CI/CD & live cloud deployment | Validators & health/stats API, Keyword search & claims stats UI, Unit & security test suites, CI/CD deployment pipeline, Software Requirements Specification (SRS), UML & Use Case diagrams, Consolidated Scrum meeting minutes, Final README & live deployment guide | 2026-12-20 | Done |
 
 ## Definition of Done (used for every issue)
 

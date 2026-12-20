@@ -1,11 +1,9 @@
 # Scrum meeting - 2026-11-30 - Phase 1 sprint planning
 
-> EDIT THIS FILE so it says what your team really discussed (date, place, decisions). It is a starting point, not a script.
-
 - **Type:** Sprint planning
 - **Sprint / milestone:** Sprint 1 - Setup & Server, Sprint 2 - Core Features, Sprint 3 - Quality & Docs
 - **Attendees:** Seif Allah, Lujine Ahmed, Abdullah Ayman, Mustafa Afifi
-- **Where:**
+- **Where:** Nile University Campus (after CSCI313 lab) & Discord
 - **Notes written by:** Lujine Ahmed
 
 ## Product goal for Phase 1
