@@ -8,7 +8,8 @@ Update the **Status** column when a milestone is finished.
 | Sprint 1 - Setup & Server | The project runs: package.json, GitHub Actions, Express server + SQLite, layout and theme, API client | Project setup, GitHub Actions workflow, Express server and database, Layout and theme, API client | 2026-12-01 | Done |
 | Sprint 2 - Core Features | Every core feature works in the browser | Home page with counter, Add item, Mark as recovered, Search, Edit item, Undo recovery, Item details page | 2026-12-01 | Done |
 | Sprint 3 - Quality & Docs | Bugs fixed, limits added, tests, documentation | Name length limit, Basic API tests, Search bug fix, Counter label, Final README, Agile docs | 2026-12-02 | Done |
-| Phase 2 - Engineering, Agile & DevOps | 2 new features per student (feature branches), full test suite, UML diagrams, SRS, CI/CD and live deployment | (to be planned in the Phase 2 sprint planning meeting) | final lab session | Not started |
+| Sprint 4 - Accounts, Claims & Pickup Emails | User accounts with roles (admin, student, doctor, staff), login/sign-up, claim form, Checking System vs Admin review, Registrar pickup emails | Auth & accounts API, Login & register pages, Role-based navbar & home UI, Owner ID & National ID fields, Claims + Checking System + email API, Claim form & Admin review board, My Claims & email inbox, Auth & claims API tests + README | 2026-12-06 | Done |
+| Phase 2 - Engineering, Agile & DevOps | Full test suite, UML/Use Case/Sequence/Class diagrams, SRS specification, CI/CD and live deployment | (to be planned in the Phase 2 sprint planning meeting) | final lab session | Not started |
 
 ## Definition of Done (used for every issue)
 
