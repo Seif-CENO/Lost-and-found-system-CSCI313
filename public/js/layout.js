@@ -65,7 +65,7 @@ function drawNavbar() {
       <nav class="menu">${links}</nav>
       <form class="search" action="search.html" method="get">
         <select name="category">${options}</select>
-        <input name="q" placeholder="Search by Item ID or category">
+        <input name="q" placeholder="Search by ID, name, location or category">
         <button type="submit">Search</button>
       </form>
       ${accountHtml}

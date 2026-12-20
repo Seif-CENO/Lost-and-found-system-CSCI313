@@ -19,8 +19,14 @@ async function showSearch() {
       // Only digits: search by Item ID.
       results = results.filter(item => item.id === Number(q));
     } else {
-      // Text: search by category. Capital letters do not matter and a part of the name is enough.
-      results = results.filter(item => item.category.toLowerCase().includes(q.toLowerCase()));
+      // Text: search by item name, category, description or location found (case-insensitive).
+      const word = q.toLowerCase();
+      results = results.filter(item =>
+        item.name.toLowerCase().includes(word) ||
+        item.category.toLowerCase().includes(word) ||
+        (item.description || '').toLowerCase().includes(word) ||
+        item.locationFound.toLowerCase().includes(word)
+      );
     }
   }
   if (category !== '') {
@@ -46,7 +52,7 @@ async function showSearch() {
   // The results as cards.
   const list = document.getElementById('results');
   if (results.length === 0) {
-    list.innerHTML = '<p>No items found. Try an Item ID (like 3) or a category (like Electronics).</p>';
+    list.innerHTML = '<p>No items found. Try an Item ID (like 3), an item name (like Calculator), a location (like Library), or a category.</p>';
     return;
   }
   list.innerHTML = results.map(item => createItemCard(item)).join('');
