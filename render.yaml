@@ -1,0 +1,12 @@
+# render.yaml - 1-click cloud deployment Blueprint for Render (https://render.com)
+services:
+  - type: web
+    name: nu-lost-found-csci313
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
