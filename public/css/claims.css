@@ -1,0 +1,18 @@
+/* claims.css - styles for the Claim Item page and the Admin Claims Review page. */
+
+.item-summary { background: white; border: 1px solid var(--border); border-left: 6px solid var(--navy); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; }
+.item-summary h2 { font-size: 18px; margin-bottom: 6px; }
+.account-banner { background: #e4eefb; border-radius: 6px; padding: 10px 12px; font-size: 14px; color: var(--navy); }
+
+.filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.filter-tab { background: white; border: 1px solid var(--border); color: var(--navy); padding: 7px 14px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 14px; }
+.filter-tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+.claims-stack { display: flex; flex-direction: column; gap: 14px; }
+.claim-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.claim-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.claim-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 18px; font-size: 14px; margin: 10px 0; }
+.claim-proof { background: var(--light); border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.claim-review-box { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.claim-review-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.claim-review-box input[type="text"] { padding: 8px 10px; border: 1px solid #aab8cf; border-radius: 6px; font-size: 14px; max-width: 420px; }

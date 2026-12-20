@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claim Lost Item - Nile University Lost &amp; Found</title>
+  <link rel="icon" href="images/nu-logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/claims.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <main class="container narrow">
+    <a href="index.html">Back to home</a>
+    <h1 style="margin-top: 10px;">Claim Lost Item</h1>
+
+    <div id="item-summary"></div>
+
+    <form class="form" id="claim-form">
+      <div class="account-banner" id="account-banner"></div>
+
+      <label>
+        Your Nile University ID
+        <input id="university-id" required maxlength="40" placeholder="Enter your University ID to confirm">
+        <span class="hint">Must match the University ID registered on your account. Compared against the item when using the Checking System.</span>
+      </label>
+
+      <label>
+        Proof of ownership / identifying details
+        <textarea id="proof" rows="4" required maxlength="500" placeholder="Describe the item, where you lost it, or any marks/stickers on it"></textarea>
+      </label>
+
+      <label>
+        Submit form to
+        <select id="submit-to">
+          <option value="checking-system">Checking System (automatic ID comparison with the item)</option>
+          <option value="admin">Admin Review (manual verification by Registrar Admin)</option>
+        </select>
+      </label>
+
+      <p class="error" id="form-error" hidden></p>
+      <button type="submit" class="btn">Submit Claim</button>
+    </form>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/claim-item.js"></script>
+</body>
+</html>
