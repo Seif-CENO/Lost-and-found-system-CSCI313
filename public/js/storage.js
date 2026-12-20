@@ -1,21 +1,44 @@
-// storage.js - the connection between the website and the server.
-// Every page uses these functions. They send requests to the server (REST API) with fetch(),
-// and the server reads and saves the items in the SQLite database.
-//
-// IMPORTANT: asking a server takes time, so these functions are "async".
-// When you call one, write  await  in front of it (inside an async function):
-//     const items = await getItems();
-//
-// One item looks like this:
-// { id: 1, name: 'Student ID Card', category: 'ID/Cards', description: '...', locationFound: 'Library',
-//   status: 'available', recordedAt: '2026-11-22T08:30:00.000Z', recoveredAt: null }
+// storage.js - the connection between the website and the server (REST API) + saved login session.
+// Every page uses these functions.
 
 const CATEGORIES = ['Electronics', 'ID/Cards', 'Books', 'Personal Items', 'Accessories', 'Other'];
+const AUTH_KEY = 'nu_lost_found_auth';
 
-// Sends one request to the server and gives back the answer.
-// If the server says "no" (for example a 404), it throws an Error with the server's message.
+// ======================= saved login session (browser) =======================
+
+function getAuth() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+// Returns { id, name, email, role, universityId } or null if nobody is logged in.
+function getCurrentUser() {
+  const auth = getAuth();
+  return auth ? auth.user : null;
+}
+
+function saveAuth(data) {
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ token: data.token, user: data.user }));
+}
+
+function clearAuth() {
+  localStorage.removeItem(AUTH_KEY);
+}
+
+// ======================= HTTP helper =======================
+
+// Sends one request to the server (with the login token if logged in) and returns the JSON answer.
 async function request(url, method, body) {
-  const options = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+  const headers = { 'Content-Type': 'application/json' };
+  const auth = getAuth();
+  if (auth && auth.token) {
+    headers.Authorization = 'Bearer ' + auth.token;
+  }
+
+  const options = { method: method || 'GET', headers: headers };
   if (body) options.body = JSON.stringify(body);
 
   let response;
@@ -27,19 +50,50 @@ async function request(url, method, body) {
 
   const data = await response.json();
   if (!response.ok) {
-    const problem = new Error(data.error);
+    if (response.status === 401 && auth && url !== '/api/auth/login') {
+      clearAuth();
+    }
+    const problem = new Error(data.error || 'Request failed');
     problem.status = response.status;
     throw problem;
   }
   return data;
 }
 
-// GET /api/items  ->  the list of ALL items (available and recovered).
+// ======================= auth API =======================
+
+async function registerUser(account) {
+  const data = await request('/api/auth/register', 'POST', account);
+  saveAuth(data);
+  return data;
+}
+
+async function loginUser(email, password) {
+  const data = await request('/api/auth/login', 'POST', { email: email, password: password });
+  saveAuth(data);
+  return data;
+}
+
+async function logoutUser() {
+  try {
+    await request('/api/auth/logout', 'POST');
+  } catch (e) {
+    // ignore if session already expired
+  }
+  clearAuth();
+  location.href = 'index.html';
+}
+
+// ======================= items API =======================
+
 function getItems() {
   return request('/api/items');
 }
 
-// GET /api/items/3  ->  one item, or null if there is no such item.
+function getRecoveredItems() {
+  return request('/api/recovered-items');
+}
+
 async function getItemById(id) {
   try {
     return await request('/api/items/' + id);
@@ -49,19 +103,44 @@ async function getItemById(id) {
   }
 }
 
-// POST /api/items  ->  adds a new item. The server creates the ID, the status and the time.
 function addItem(item) {
   return request('/api/items', 'POST', item);
 }
 
-// PUT /api/items/3  ->  changes the name, category, description and location of an item.
 function updateItem(id, item) {
   return request('/api/items/' + id, 'PUT', item);
 }
 
-// Demo: loads the sample items again.
+// ======================= claims & pickup emails API =======================
+
+function submitClaim(itemId, claim) {
+  return request('/api/items/' + itemId + '/claims', 'POST', claim);
+}
+
+function getMyClaims() {
+  return request('/api/my-claims');
+}
+
+function getMyEmails() {
+  return request('/api/my-emails');
+}
+
+function getAllClaims() {
+  return request('/api/claims');
+}
+
+function approveClaim(claimId, options) {
+  return request('/api/claims/' + claimId + '/approve', 'PATCH', options || {});
+}
+
+function rejectClaim(claimId, reviewNote) {
+  return request('/api/claims/' + claimId + '/reject', 'PATCH', { reviewNote: reviewNote || '' });
+}
+
+// Demo: resets all sample items and sample accounts.
 // Open the browser console (F12) and type  resetData()
 async function resetData() {
   await request('/api/reset', 'POST');
-  location.reload();
+  clearAuth();
+  location.href = 'index.html';
 }
