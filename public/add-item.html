@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nile University Lost &amp; Found</title>
+  <title>Add Lost Item - Nile University Lost &amp; Found</title>
   <link rel="icon" href="images/nu-logo.png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/forms.css">
@@ -13,7 +13,7 @@
 
   <main class="container narrow">
     <h1>Add Lost Item</h1>
-    <p>The Item ID, the date and the status "Available" are added automatically.</p>
+    <p>Admin only: record a found item. The Item ID, the date and the status "Available" are added automatically.</p>
 
     <form class="form" id="add-form">
       <label>
@@ -29,6 +29,17 @@
       <label>
         Location found
         <input id="location" required>
+      </label>
+
+      <label>
+        Owner University ID written on item (optional)
+        <input id="owner-id" maxlength="40" placeholder="e.g. 241001234 or DOC-102 (leave blank if none)">
+        <span class="hint">Kept private. Allows the Checking System to verify the owner's University ID automatically.</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="require-national-id">
+        Require the owner to also bring their National ID at Registrar Office pickup
       </label>
 
       <label>

@@ -1,30 +1,46 @@
-// add-item.js - the "Add Lost Item" page.
+// add-item.js - the "Add Lost Item" page (admin only).
 
-fillCategories(document.getElementById('category')); // from forms.js
-
-document.getElementById('add-form').addEventListener('submit', async event => {
-  event.preventDefault(); // do not reload the page
-
-  // 1. Read what the user typed (trim() removes spaces at the start and the end).
-  const itemName = document.getElementById('name').value.trim();
-  const category = document.getElementById('category').value;
-  const locationFound = document.getElementById('location').value.trim();
-  const description = document.getElementById('description').value.trim();
-
-  // 2. Check it.
-  if (itemName === '' || locationFound === '') {
-    showFormError('Please fill in the item name and where it was found.');
+function setupAddPage() {
+  const user = getCurrentUser();
+  if (!user || user.role !== 'admin') {
+    document.getElementById('add-form').outerHTML =
+      '<p class="error">Only an admin account can add a lost item. <a href="login.html?next=add-item.html">Log in as Admin</a>.</p>';
     return;
   }
 
-  // 3. Send the new item to the server. The server creates the ID, the status and the time.
-  try {
-    await addItem({ name: itemName, category: category, description: description, locationFound: locationFound });
-  } catch (error) {
-    showFormError(error.message); // for example: the server could not be reached
-    return;
-  }
+  fillCategories(document.getElementById('category'));
 
-  // 4. Go to the home page: the counter went up by one.
-  location.href = 'index.html';
-});
+  document.getElementById('add-form').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const itemName = document.getElementById('name').value.trim();
+    const category = document.getElementById('category').value;
+    const locationFound = document.getElementById('location').value.trim();
+    const ownerUniversityId = document.getElementById('owner-id').value.trim();
+    const requireNationalId = document.getElementById('require-national-id').checked;
+    const description = document.getElementById('description').value.trim();
+
+    if (itemName === '' || locationFound === '') {
+      showFormError('Please fill in the item name and where it was found.');
+      return;
+    }
+
+    try {
+      await addItem({
+        name: itemName,
+        category: category,
+        description: description,
+        locationFound: locationFound,
+        ownerUniversityId: ownerUniversityId,
+        requireNationalId: requireNationalId,
+      });
+    } catch (error) {
+      showFormError(error.message);
+      return;
+    }
+
+    location.href = 'index.html';
+  });
+}
+
+setupAddPage();
